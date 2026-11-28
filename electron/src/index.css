@@ -1,5 +1,171 @@
 @import "tailwindcss";
 
+/* 项目用 class 切换主题（.theme-dark / .theme-light 挂在 .workbench-shell 与 body 上），
+ * 把 Tailwind 的 dark: 变体接到 class 策略上，供语义令牌覆盖不到的状态色使用。 */
+@custom-variant dark (&:where(.theme-dark, .theme-dark *));
+
+/*
+ * LingBuilder 语义设计令牌（商业化 UI 设计系统升级 Phase 1）。
+ * 曜石深空 Obsidian 默认暗色阶；各预设与 .theme-light 按属性或类名覆盖。
+ * Tailwind v4 会为 --color-app-* 生成 bg-app-* / text-app-* / border-app-* 工具类。
+ * 新代码一律消费令牌类，不再新增裸 hex 颜色。
+ */
+@theme {
+  --color-app-bg: #0d0f14; /* 工作台顶层背景 L0 */
+  --color-app-panel: #12151c; /* 工具栏/侧栏等固定面板 L1 */
+  --color-app-surface: #171b24; /* 分组容器/卡片表面 L2 */
+  --color-app-raised: #1f2533; /* 悬停与次级表面 L3 */
+  --color-app-overlay: #171b24; /* 弹窗面板 */
+  --color-app-overlay-header: #12151c; /* 弹窗标题/底栏 */
+  --color-app-border: #2b3345; /* 弹窗/卡片外边框 */
+  --color-app-border-soft: #1f2533; /* 分组内边框 */
+  --color-app-divider: #232b3a; /* 区块分隔线 */
+  --color-app-text: #d4d8e3; /* 正文 */
+  --color-app-text-strong: #f3f5f9; /* 强调正文 */
+  --color-app-text-secondary: #9aa4b8; /* 次要说明 */
+  --color-app-text-muted: #8a95ab; /* 弱化说明（WCAG AA ≥ 4.5:1） */
+  --color-app-accent: #2589ff; /* 科技钴蓝默认强调 */
+  --color-app-accent-hover: #4099ff;
+  --color-app-accent-soft: rgba(37, 137, 255, 0.14);
+  --color-app-accent-glow: rgba(37, 137, 255, 0.35);
+  --color-app-titlebar: #0d0f14;
+  --color-app-activity: #12151c;
+  --color-app-glass: rgba(23, 27, 36, 0.75);
+  --color-app-glass-border: rgba(43, 51, 69, 0.65);
+}
+
+/* 极光午夜 Aurora */
+[data-theme-preset="midnight"],
+.theme-midnight {
+  --color-app-bg: #0a0e17;
+  --color-app-panel: #0f1523;
+  --color-app-surface: #141c2e;
+  --color-app-raised: #1c273e;
+  --color-app-overlay: #141c2e;
+  --color-app-overlay-header: #0f1523;
+  --color-app-border: #233452;
+  --color-app-border-soft: #1c273e;
+  --color-app-divider: #1f2e49;
+  --color-app-titlebar: #0a0e17;
+  --color-app-activity: #0f1523;
+  --color-app-glass: rgba(20, 28, 46, 0.78);
+  --color-app-glass-border: rgba(35, 52, 82, 0.65);
+  --color-app-text: #d2daeb;
+  --color-app-text-strong: #f0f4fc;
+  --color-app-text-secondary: #90a0bf;
+  --color-app-text-muted: #8699ba;
+}
+
+/* 石墨经典 Graphite */
+[data-theme-preset="graphite"],
+.theme-graphite {
+  --color-app-bg: #141416;
+  --color-app-panel: #1a1a1e;
+  --color-app-surface: #212126;
+  --color-app-raised: #2a2a32;
+  --color-app-overlay: #212126;
+  --color-app-overlay-header: #1a1a1e;
+  --color-app-border: #383842;
+  --color-app-border-soft: #2a2a32;
+  --color-app-divider: #30303a;
+  --color-app-titlebar: #141416;
+  --color-app-activity: #1a1a1e;
+  --color-app-glass: rgba(33, 33, 38, 0.8);
+  --color-app-glass-border: rgba(56, 56, 66, 0.65);
+  --color-app-text: #d6d6dc;
+  --color-app-text-strong: #f4f4f6;
+  --color-app-text-secondary: #9c9ca6;
+  --color-app-text-muted: #92929f;
+}
+
+/* 瓷白极简 Porcelain */
+.theme-light,
+[data-theme-preset="light"] {
+  --color-app-bg: #f5f6f9;
+  --color-app-panel: #ffffff;
+  --color-app-surface: #ffffff;
+  --color-app-raised: #ebedf2;
+  --color-app-overlay: #ffffff;
+  --color-app-overlay-header: #f5f6f9;
+  --color-app-border: #d8dce6;
+  --color-app-border-soft: #e5e8f0;
+  --color-app-divider: #e4e8f0;
+  --color-app-titlebar: #f5f6f9;
+  --color-app-activity: #ebedf2;
+  --color-app-glass: rgba(255, 255, 255, 0.85);
+  --color-app-glass-border: rgba(216, 220, 230, 0.8);
+  --color-app-text: #1e2432;
+  --color-app-text-strong: #0c1019;
+  --color-app-text-secondary: #4a5568;
+  --color-app-text-muted: #526071;
+  --color-app-accent: #0969da;
+  --color-app-accent-hover: #0550ae;
+  --color-app-accent-soft: rgba(9, 105, 218, 0.12);
+  --color-app-accent-glow: rgba(9, 105, 218, 0.28);
+}
+
+/* 强调色预设组覆盖 */
+[data-accent="cobalt"] {
+  --color-app-accent: #2589ff;
+  --color-app-accent-hover: #4099ff;
+  --color-app-accent-soft: rgba(37, 137, 255, 0.14);
+  --color-app-accent-glow: rgba(37, 137, 255, 0.35);
+}
+
+[data-accent="indigo"] {
+  --color-app-accent: #6366f1;
+  --color-app-accent-hover: #818cf8;
+  --color-app-accent-soft: rgba(99, 102, 241, 0.14);
+  --color-app-accent-glow: rgba(99, 102, 241, 0.35);
+}
+
+[data-accent="emerald"] {
+  --color-app-accent: #10b981;
+  --color-app-accent-hover: #34d399;
+  --color-app-accent-soft: rgba(16, 185, 129, 0.14);
+  --color-app-accent-glow: rgba(16, 185, 129, 0.35);
+}
+
+[data-accent="amber"] {
+  --color-app-accent: #f59e0b;
+  --color-app-accent-hover: #fbbf24;
+  --color-app-accent-soft: rgba(245, 158, 11, 0.14);
+  --color-app-accent-glow: rgba(245, 158, 11, 0.35);
+}
+
+/* 亮色主题专用深阶强调色（满足白底文字/图标 WCAG AA ≥ 4.5:1） */
+.theme-light[data-accent="cobalt"],
+[data-theme-preset="light"][data-accent="cobalt"] {
+  --color-app-accent: #0969da;
+  --color-app-accent-hover: #0550ae;
+  --color-app-accent-soft: rgba(9, 105, 218, 0.12);
+  --color-app-accent-glow: rgba(9, 105, 218, 0.28);
+}
+
+.theme-light[data-accent="indigo"],
+[data-theme-preset="light"][data-accent="indigo"] {
+  --color-app-accent: #4f46e5;
+  --color-app-accent-hover: #4338ca;
+  --color-app-accent-soft: rgba(79, 70, 229, 0.12);
+  --color-app-accent-glow: rgba(79, 70, 229, 0.28);
+}
+
+.theme-light[data-accent="emerald"],
+[data-theme-preset="light"][data-accent="emerald"] {
+  --color-app-accent: #059669;
+  --color-app-accent-hover: #047857;
+  --color-app-accent-soft: rgba(5, 150, 105, 0.12);
+  --color-app-accent-glow: rgba(5, 150, 105, 0.28);
+}
+
+.theme-light[data-accent="amber"],
+[data-theme-preset="light"][data-accent="amber"] {
+  --color-app-accent: #b45309;
+  --color-app-accent-hover: #92400e;
+  --color-app-accent-soft: rgba(180, 83, 9, 0.12);
+  --color-app-accent-glow: rgba(180, 83, 9, 0.28);
+}
+
 :root {
   --lingbuilder-ui-font: "Microsoft YaHei UI", "Segoe UI Variable Text", "Segoe UI", sans-serif;
   font-family: var(--lingbuilder-ui-font);
@@ -15,7 +181,7 @@ body,
   margin: 0;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #1e1e1e;
+  background: var(--color-app-bg, #0d0f14);
 }
 
 body {
@@ -58,11 +224,15 @@ textarea {
 /* 原生控件（select 弹出的 option 列表、滚动条等）跟随工作台主题。
  * 深色主题下若不声明 color-scheme，Chromium 会用浅色弹层渲染原生下拉，
  * 叠加继承的浅色文字后选项不可读。 */
-.workbench-shell.theme-dark {
+.workbench-shell.theme-dark,
+[data-theme-preset="dark"],
+[data-theme-preset="midnight"],
+[data-theme-preset="graphite"] {
   color-scheme: dark;
 }
 
-.workbench-shell.theme-light {
+.workbench-shell.theme-light,
+[data-theme-preset="light"] {
   color-scheme: light;
 }
 
@@ -73,16 +243,99 @@ textarea {
   scrollbar-gutter: stable both-edges;
 }
 
-/* 主要工作台区域不再使用 8–10px 的正文。Windows 100% 缩放下，这些字号的
- * 中文笔画容易在不同 fallback 字体间呈现一清一糊。徽标保持紧凑，正文至少 11px。 */
+/* 主要工作台区域不再使用 8–11px 的正文（2026-11-21 审核后下限提到 12px）。
+ * Windows 100% 缩放下，这些字号的中文笔画容易在不同 fallback 字体间呈现一清一糊；
+ * 150% 缩放下 9~11px 物理仅 13~16px，长时间阅读疲劳。徽标/元信息也统一抬到 12px。
+ * 例外：Monaco 编辑器内容、画布内部像素级标注不受该补丁影响（不经过 Tailwind 类）。 */
 :is(#ide-top-toolbar, #vs-dockable-sidebar, #vs-bottom-tabs, #ai-assistant-panel, #diff-window-host)
-  :is(.text-\[8px\], .text-\[9px\]) {
-  font-size: 10px;
+  :is(.text-\[8px\], .text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\]) {
+  font-size: 12px;
 }
 
-:is(#ide-top-toolbar, #vs-dockable-sidebar, #vs-bottom-tabs, #ai-assistant-panel, #diff-window-host)
-  .text-\[10px\] {
-  font-size: 11px;
+/* 尊重系统「减少动态效果」偏好及用户动效配置 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* 6px 悬浮渐隐自定义滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(140, 150, 175, 0.22);
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(140, 150, 175, 0.45);
+}
+
+.theme-light ::-webkit-scrollbar-thumb,
+[data-theme-preset="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(100, 110, 130, 0.2);
+}
+
+.theme-light ::-webkit-scrollbar-thumb:hover,
+[data-theme-preset="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 110, 130, 0.4);
+}
+
+/* 商业化视觉装饰基座组件类 */
+.lb-hero-mesh {
+  background-image:
+    radial-gradient(at 0% 0%, var(--color-app-accent-soft) 0px, transparent 55%),
+    radial-gradient(at 100% 100%, var(--color-app-accent-soft) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(255, 255, 255, 0.02) 0px, transparent 100%),
+    radial-gradient(circle at 1px 1px, var(--color-app-border) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+}
+
+.lb-glass-surface {
+  background-color: var(--color-app-glass);
+  border: 1px solid var(--color-app-glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@keyframes lb-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.lb-shimmer-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.lb-shimmer-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-app-accent-glow), transparent);
+  animation: lb-shimmer 2s infinite ease-in-out;
 }
 
 /* Electron 无边框窗口的自定义标题栏拖动区域。交互控件必须排除在拖动区域之外。 */

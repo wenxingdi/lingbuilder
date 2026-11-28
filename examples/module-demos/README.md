@@ -15,7 +15,7 @@
 | `lingbuilder.advanced.process-memory` 进程内存模块 | `module-demo-lingbuilder.advanced.process-memory` | 12 | 0 | 1 | `进程内存模块完整演示.lcpppkg` |
 | `lingbuilder.archive` ZIP压缩模块 | `module-demo-lingbuilder.archive` | 9 | 0 | 1 | `ZIP压缩模块完整演示.lcpppkg` |
 | `lingbuilder.barcode` 条码模块 | `module-demo-lingbuilder.barcode` | 25 | 0 | 2 | `条码模块完整演示.lcpppkg` |
-| `lingbuilder.cdp.client` CDP 客户端模块 | `module-demo-lingbuilder.cdp.client` | 161 | 0 | 9 | `CDP客户端模块完整演示.lcpppkg` |
+| `lingbuilder.cdp.client` CDP 客户端模块 | `module-demo-lingbuilder.cdp.client` | 169 | 0 | 9 | `CDP客户端模块完整演示.lcpppkg` |
 | `lingbuilder.cef3.automation` CEF3自动化模块 | `module-demo-lingbuilder.cef3.automation` | 43 | 0 | 3 | `CEF3自动化模块完整演示.lcpppkg` |
 | `lingbuilder.cef3.browser` CEF3浏览器模块 | `module-demo-lingbuilder.cef3.browser` | 105 | 2 | 6 | `CEF3浏览器模块完整演示.lcpppkg` |
 | `lingbuilder.cef3.devtools` CEF3开发者工具模块 | `module-demo-lingbuilder.cef3.devtools` | 8 | 0 | 1 | `CEF3开发者工具模块完整演示.lcpppkg` |
@@ -33,7 +33,7 @@
 | `lingbuilder.console` 控制台模块 | `module-demo-lingbuilder.console` | 12 | 0 | 1 | `控制台模块完整演示.lcpppkg` |
 | `lingbuilder.cron` 定时任务模块 | `module-demo-lingbuilder.cron` | 29 | 0 | 2 | `定时任务模块完整演示.lcpppkg` |
 | `lingbuilder.crypto.asymmetric` 非对称密码模块 | `module-demo-lingbuilder.crypto.asymmetric` | 27 | 0 | 2 | `非对称密码模块完整演示.lcpppkg` |
-| `lingbuilder.crypto.hash` 哈希摘要模块 | `module-demo-lingbuilder.crypto.hash` | 22 | 0 | 2 | `哈希摘要模块完整演示.lcpppkg` |
+| `lingbuilder.crypto.hash` 哈希摘要模块 | `module-demo-lingbuilder.crypto.hash` | 28 | 0 | 2 | `哈希摘要模块完整演示.lcpppkg` |
 | `lingbuilder.crypto.password` 密码哈希与派生模块 | `module-demo-lingbuilder.crypto.password` | 9 | 0 | 1 | `密码哈希与派生模块完整演示.lcpppkg` |
 | `lingbuilder.crypto.sdk` LingBuilder 密码学 SDK | `module-demo-lingbuilder.crypto.sdk` | 0 | 0 | 1 | `LingBuilder密码学SDK完整演示.lcpppkg` |
 | `lingbuilder.crypto.symmetric` 对称加密模块 | `module-demo-lingbuilder.crypto.symmetric` | 32 | 0 | 2 | `对称加密模块完整演示.lcpppkg` |
@@ -75,7 +75,7 @@
 | `lingbuilder.net.dns` DNS与IP模块 | `module-demo-lingbuilder.net.dns` | 9 | 0 | 1 | `DNS与IP模块完整演示.lcpppkg` |
 | `lingbuilder.net.ftp` FTP客户端模块 | `module-demo-lingbuilder.net.ftp` | 7 | 0 | 1 | `FTP客户端模块完整演示.lcpppkg` |
 | `lingbuilder.net.http-client` HTTP 客户端模块 | `module-demo-lingbuilder.net.http-client` | 84 | 0 | 5 | `HTTP客户端模块完整演示.lcpppkg` |
-| `lingbuilder.net.imap` IMAP邮件接收模块 | `module-demo-lingbuilder.net.imap` | 15 | 0 | 1 | `IMAP邮件接收模块完整演示.lcpppkg` |
+| `lingbuilder.net.imap` IMAP邮件接收模块 | `module-demo-lingbuilder.net.imap` | 16 | 0 | 1 | `IMAP邮件接收模块完整演示.lcpppkg` |
 | `lingbuilder.net.mail` SMTP邮件模块 | `module-demo-lingbuilder.net.mail` | 4 | 0 | 1 | `SMTP邮件模块完整演示.lcpppkg` |
 | `lingbuilder.net.pop3` 邮件接收模块 | `module-demo-lingbuilder.net.pop3` | 18 | 0 | 1 | `邮件接收模块完整演示.lcpppkg` |
 | `lingbuilder.net.tcp` TCP通信模块 | `module-demo-lingbuilder.net.tcp` | 6 | 0 | 1 | `TCP通信模块完整演示.lcpppkg` |
@@ -95,7 +95,7 @@
 | `lingbuilder.std.buffer` 缓冲区模块 | `module-demo-lingbuilder.std.buffer` | 17 | 0 | 1 | `缓冲区模块完整演示.lcpppkg` |
 | `lingbuilder.std.bytes` 字节与十六进制模块 | `module-demo-lingbuilder.std.bytes` | 34 | 0 | 2 | `字节与十六进制模块完整演示.lcpppkg` |
 | `lingbuilder.std.datetime` 日期时间模块 | `module-demo-lingbuilder.std.datetime` | 22 | 0 | 2 | `日期时间模块完整演示.lcpppkg` |
-| `lingbuilder.std.encoding` 编码转换模块 | `module-demo-lingbuilder.std.encoding` | 32 | 0 | 2 | `编码转换模块完整演示.lcpppkg` |
+| `lingbuilder.std.encoding` 编码转换模块 | `module-demo-lingbuilder.std.encoding` | 36 | 0 | 2 | `编码转换模块完整演示.lcpppkg` |
 | `lingbuilder.std.lunar` 农历日期模块 | `module-demo-lingbuilder.std.lunar` | 14 | 0 | 1 | `农历日期模块完整演示.lcpppkg` |
 | `lingbuilder.std.map` 哈希表与栈模块 | `module-demo-lingbuilder.std.map` | 28 | 0 | 2 | `哈希表与栈模块完整演示.lcpppkg` |
 | `lingbuilder.std.math` 数学与随机模块 | `module-demo-lingbuilder.std.math` | 28 | 0 | 2 | `数学与随机模块完整演示.lcpppkg` |
@@ -107,14 +107,14 @@
 | `lingbuilder.system.disk` 磁盘信息模块 | `module-demo-lingbuilder.system.disk` | 28 | 0 | 2 | `磁盘信息模块完整演示.lcpppkg` |
 | `lingbuilder.system.info` 系统信息模块 | `module-demo-lingbuilder.system.info` | 8 | 0 | 1 | `系统信息模块完整演示.lcpppkg` |
 | `lingbuilder.system.shell` 系统外壳模块 | `module-demo-lingbuilder.system.shell` | 11 | 0 | 1 | `系统外壳模块完整演示.lcpppkg` |
-| `lingbuilder.threading` 多线程模块 | `module-demo-lingbuilder.threading` | 66 | 0 | 4 | `多线程模块完整演示.lcpppkg` |
+| `lingbuilder.threading` 多线程模块 | `module-demo-lingbuilder.threading` | 67 | 0 | 4 | `多线程模块完整演示.lcpppkg` |
 | `lingbuilder.web.http` 网页访问模块 | `module-demo-lingbuilder.web.http` | 13 | 0 | 1 | `网页访问模块完整演示.lcpppkg` |
 | `lingbuilder.websocket.client` WebSocket 客户端模块 | `module-demo-lingbuilder.websocket.client` | 53 | 0 | 3 | `WebSocket客户端模块完整演示.lcpppkg` |
 | `lingbuilder.websocket.server` WebSocket 服务端模块 | `module-demo-lingbuilder.websocket.server` | 50 | 0 | 3 | `WebSocket服务端模块完整演示.lcpppkg` |
 | `lingbuilder.win32.accessibility` 辅助功能模块 | `module-demo-lingbuilder.win32.accessibility` | 4 | 0 | 1 | `辅助功能模块完整演示.lcpppkg` |
-| `lingbuilder.win32.basic` Win32窗口基础模块 | `module-demo-lingbuilder.win32.basic` | 293 | 13 | 12 | `Win32窗口基础模块完整演示.lcpppkg` |
-| `lingbuilder.win32.common-controls` Win32高级控件模块 | `module-demo-lingbuilder.win32.common-controls` | 633 | 26 | 12 | `Win32高级控件模块完整演示.lcpppkg` |
+| `lingbuilder.win32.basic` Win32窗口基础模块 | `module-demo-lingbuilder.win32.basic` | 293 | 15 | 12 | `Win32窗口基础模块完整演示.lcpppkg` |
+| `lingbuilder.win32.common-controls` Win32高级控件模块 | `module-demo-lingbuilder.win32.common-controls` | 637 | 26 | 12 | `Win32高级控件模块完整演示.lcpppkg` |
 | `lingbuilder.win32.menu` Win32菜单模块 | `module-demo-lingbuilder.win32.menu` | 8 | 0 | 1 | `Win32菜单模块完整演示.lcpppkg` |
 | `lingbuilder.win32.monitor` 显示器与DPI模块 | `module-demo-lingbuilder.win32.monitor` | 6 | 0 | 1 | `显示器与DPI模块完整演示.lcpppkg` |
 | `lingbuilder.win32.tray` 托盘图标模块 | `module-demo-lingbuilder.win32.tray` | 5 | 0 | 1 | `托盘图标模块完整演示.lcpppkg` |
-| `lingbuilder.win32.window-utils` Win32窗口操作模块 | `module-demo-lingbuilder.win32.window-utils` | 12 | 0 | 1 | `Win32窗口操作模块完整演示.lcpppkg` |
+| `lingbuilder.win32.window-utils` Win32窗口操作模块 | `module-demo-lingbuilder.win32.window-utils` | 13 | 0 | 1 | `Win32窗口操作模块完整演示.lcpppkg` |

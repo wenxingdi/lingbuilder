@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion } from 'motion/react';
 import { requestWorkbenchConfirm, requestWorkbenchPrompt } from '../services/workbench/workbenchConfirmService';
 import {
   Folder,
@@ -884,11 +885,11 @@ export default function Sidebar({
         className={`group flex items-center justify-between gap-2 py-1.5 px-3 ${indentClass} text-[length:var(--lb-sidebar-font-size,13px)] cursor-pointer border-l-2 transition-all ${
           isActive
             ? isDarkMode 
-              ? 'bg-[#37373D] border-[#007ACC] text-[#007ACC] font-medium'
-              : 'bg-slate-200 border-blue-600 text-blue-700 font-semibold'
+              ? 'bg-app-accent/15 border-app-accent text-app-accent font-medium shadow-[inset_0_0_12px_var(--color-app-accent-soft)]'
+              : 'bg-app-accent/10 border-app-accent text-app-accent font-semibold'
             : isDarkMode
-              ? 'border-transparent text-[#CCCCCC] hover:bg-[#2A2D2E] hover:text-white'
-              : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+              ? 'border-transparent text-app-text hover:bg-app-raised/60 hover:text-white'
+              : 'border-transparent text-slate-700 hover:bg-slate-200/50 hover:text-slate-950'
         }`}
       >
         <div className="flex items-center gap-2 overflow-hidden">
@@ -922,11 +923,7 @@ export default function Sidebar({
               </div>
             </div>
           ) : (
-            <span className={`text-[9px] px-1 rounded border ${
-              isDarkMode 
-                ? 'bg-[#1E1E1E] border-slate-700/50 text-[#888]' 
-                : 'bg-slate-100 border-slate-200 text-slate-500'
-            }`}>原生</span>
+            <span className="text-[9px] px-1 rounded border bg-app-bg border-app-border-soft text-app-text-muted">原生</span>
           )}
         </div>
       </div>
@@ -1111,6 +1108,16 @@ export default function Sidebar({
     return () => window.removeEventListener('lingbuilder-open-git-changes', openGitChanges);
   }, [setShowLeftSidebar]);
 
+  // 设计器空画布引导的「打开控件工具箱」入口（WpfDesigner 派发）：等价于点击活动栏「控件」。
+  useEffect(() => {
+    const openToolbox = () => {
+      setActiveTab('properties');
+      if (setShowLeftSidebar) setShowLeftSidebar(true);
+    };
+    window.addEventListener('lingbuilder-open-designer-toolbox', openToolbox);
+    return () => window.removeEventListener('lingbuilder-open-designer-toolbox', openToolbox);
+  }, [setShowLeftSidebar]);
+
   const renderWindowRow = (projectId: string, windowModel: LingWindowModel) => {
     const sourceName = getLingWindowSourceFileName(windowModel.fileName, windowModel.className);
     const isActive = activeFile.name === sourceName;
@@ -1137,11 +1144,11 @@ export default function Sidebar({
         className={`group w-full flex items-center justify-between gap-2 py-1.5 px-3 pl-8 text-[length:var(--lb-sidebar-font-size,13px)] cursor-pointer border-l-2 transition-all text-left ${
           isActive
             ? isDarkMode
-              ? 'bg-[#37373D] border-amber-500 text-amber-300 font-medium'
-              : 'bg-amber-50 border-amber-500 text-amber-700 font-semibold'
+              ? 'bg-amber-500/15 border-amber-500 text-amber-300 font-medium shadow-[inset_0_0_12px_rgba(245,158,11,0.08)]'
+              : 'bg-amber-500/10 border-amber-500 text-amber-700 font-semibold'
             : isDarkMode
-              ? 'border-transparent text-[#CCCCCC] hover:bg-[#2A2D2E] hover:text-white'
-              : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+              ? 'border-transparent text-app-text hover:bg-app-raised/60 hover:text-white'
+              : 'border-transparent text-slate-700 hover:bg-slate-200/50 hover:text-slate-950'
         }`}
       >
         <span className="flex items-center gap-2 min-w-0">
@@ -1155,8 +1162,8 @@ export default function Sidebar({
         </span>
         <span className={`shrink-0 text-[9px] px-1 rounded border ${
           isDarkMode
-            ? 'bg-[#1E1E1E] border-amber-500/20 text-amber-300'
-            : 'bg-white border-amber-200 text-amber-700'
+            ? 'bg-app-bg border-amber-500/20 text-amber-300'
+            : 'bg-app-surface border-amber-200 text-amber-700'
         }`}>
           {windowModel.controls.length}
         </span>
@@ -1170,9 +1177,7 @@ export default function Sidebar({
       <div
         style={{ top: `${contextMenu.y}px`, left: `${contextMenu.x}px` }}
         className={`fixed z-[9999] min-w-[140px] py-1 rounded shadow-lg border text-xs select-none ${
-          isDarkMode 
-            ? 'bg-[#252526] border-[#454545] text-slate-200' 
-            : 'bg-white border-slate-250 text-slate-800'
+          'bg-app-overlay border-app-border text-app-text'
         }`}
         onClick={() => setContextMenu(null)}
       >
@@ -1278,9 +1283,7 @@ export default function Sidebar({
       <div
         style={{ top: `${windowContextMenu.y}px`, left: `${windowContextMenu.x}px` }}
         className={`fixed z-[9999] min-w-[168px] py-1 rounded shadow-lg border text-xs select-none font-sans ${
-          isDarkMode
-            ? 'bg-[#252526] border-[#454545] text-slate-200'
-            : 'bg-white border-slate-250 text-slate-800'
+          'bg-app-overlay border-app-border text-app-text'
         }`}
         onClick={() => setWindowContextMenu(null)}
       >
@@ -1384,9 +1387,7 @@ export default function Sidebar({
       <div
         style={{ top: `${functionLibraryContextMenu.y}px`, left: `${functionLibraryContextMenu.x}px` }}
         className={`fixed z-[9999] min-w-[210px] py-1 rounded shadow-lg border text-xs select-none font-sans ${
-          isDarkMode
-            ? 'bg-[#252526] border-[#454545] text-slate-200'
-            : 'bg-white border-slate-250 text-slate-800'
+          'bg-app-overlay border-app-border text-app-text'
         }`}
         onClick={() => setFunctionLibraryContextMenu(null)}
       >
@@ -1440,9 +1441,7 @@ export default function Sidebar({
       <div
         style={{ top: `${solutionContextMenu.y}px`, left: `${solutionContextMenu.x}px` }}
         className={`fixed z-[9999] min-w-[210px] py-1 rounded shadow-lg border text-xs select-none font-sans ${
-          isDarkMode
-            ? 'bg-[#252526] border-[#454545] text-slate-200'
-            : 'bg-white border-slate-250 text-slate-800'
+          'bg-app-overlay border-app-border text-app-text'
         }`}
         onClick={() => setSolutionContextMenu(null)}
       >
@@ -1659,7 +1658,7 @@ export default function Sidebar({
       <div
         style={{ top: `${embeddedResourceContextMenu.y}px`, left: `${embeddedResourceContextMenu.x}px` }}
         className={`fixed z-[9999] min-w-[210px] py-1 rounded shadow-lg border text-xs select-none font-sans ${
-          isDarkMode ? 'bg-[#252526] border-[#454545] text-slate-200' : 'bg-white border-slate-250 text-slate-800'
+          'bg-app-overlay border-app-border text-app-text'
         }`}
         onClick={() => setEmbeddedResourceContextMenu(null)}
       >
@@ -1701,9 +1700,7 @@ export default function Sidebar({
       <div
         style={{ top: `${resourceContextMenu.y}px`, left: `${resourceContextMenu.x}px` }}
         className={`fixed z-[9999] min-w-[190px] py-1 rounded shadow-lg border text-xs select-none font-sans ${
-          isDarkMode
-            ? 'bg-[#252526] border-[#454545] text-slate-200'
-            : 'bg-white border-slate-250 text-slate-800'
+          'bg-app-overlay border-app-border text-app-text'
         }`}
         onClick={() => setResourceContextMenu(null)}
       >
@@ -1743,9 +1740,7 @@ export default function Sidebar({
       <div
         style={{ top: `${assetGroupContextMenu.y}px`, left: `${assetGroupContextMenu.x}px` }}
         className={`fixed z-[9999] min-w-[190px] py-1 rounded shadow-lg border text-xs select-none font-sans ${
-          isDarkMode
-            ? 'bg-[#252526] border-[#454545] text-slate-200'
-            : 'bg-white border-slate-250 text-slate-800'
+          'bg-app-overlay border-app-border text-app-text'
         }`}
         onClick={() => setAssetGroupContextMenu(null)}
       >
@@ -1793,9 +1788,7 @@ export default function Sidebar({
       <div
         style={{ top: `${moduleContextMenu.y}px`, left: `${moduleContextMenu.x}px` }}
         className={`fixed z-[9999] min-w-[190px] py-1 rounded shadow-lg border text-xs select-none font-sans ${
-          isDarkMode
-            ? 'bg-[#252526] border-[#454545] text-slate-200'
-            : 'bg-white border-slate-250 text-slate-800'
+          'bg-app-overlay border-app-border text-app-text'
         }`}
         onClick={() => setModuleContextMenu(null)}
       >
@@ -1863,32 +1856,37 @@ export default function Sidebar({
   return (
     <div
       id="vs-dockable-sidebar"
-      className={`h-full flex shrink-0 select-none border-r ${
-        isDarkMode ? 'bg-[#252526] border-[#181818] text-[#D4D4D4]' : 'bg-slate-50 border-slate-300 text-slate-800'
-      } transition-all duration-200`}
+      className="h-full flex shrink-0 select-none border-r bg-app-panel border-app-border text-app-text transition-all duration-200"
     >
       {/* 1. Visual Studio Signature Activity Bar (Slim vertical strip on left) */}
       <div
-        className={`w-12 h-full flex flex-col justify-between items-center py-2 select-none border-r shrink-0 ${
-          isDarkMode ? 'bg-[#1E1E1E] border-[#181818]' : 'bg-[#EAEAEA] border-slate-300'
+        className={`w-12 h-full flex flex-col justify-between items-center py-2 select-none border-r shrink-0 bg-app-activity ${
+          isDarkMode ? 'border-app-border/40' : 'border-slate-300'
         }`}
       >
-        <div className="flex flex-col gap-1.5 w-full items-center">
+        <div className="flex flex-col gap-1.5 w-full items-center relative">
           {/* Solution Explorer Tab Icon */}
           <button
             onClick={() => handleTabClick('explorer')}
-            className={`w-10 h-10 rounded flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group ${
+            className={`w-10 h-10 rounded-lg flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group ${
               showLeftSidebar && activeTab === 'explorer'
-                ? isDarkMode ? 'bg-[#37373D] text-[#007ACC]' : 'bg-[#CCCCCC] text-[#007ACC]'
-                : isDarkMode ? 'text-[#888888] hover:text-white hover:bg-[#2D2D2D]' : 'text-slate-600 hover:text-black hover:bg-slate-300'
+                ? isDarkMode ? 'text-app-accent font-medium' : 'text-app-accent font-medium'
+                : isDarkMode ? 'text-app-text-muted hover:text-app-text hover:bg-app-raised/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
             title="解决方案资源管理器"
           >
-            <Folder className="w-5 h-5" />
-            <span className="text-[10px] font-semibold leading-none font-sans">文件</span>
             {showLeftSidebar && activeTab === 'explorer' && (
-              <div className="absolute left-0 top-1 bottom-1 w-[3px] bg-[#007ACC] rounded-r"></div>
+              <>
+                <motion.div
+                  layoutId="activity-active-indicator"
+                  className="absolute inset-0 rounded-lg bg-app-accent/10 border border-app-accent/25 shadow-[0_0_12px_var(--color-app-accent-glow)]"
+                  transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                />
+                <div className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-app-accent rounded-r shadow-[0_0_8px_var(--color-app-accent-glow)]" />
+              </>
             )}
+            <Folder className="w-5 h-5 relative z-10" />
+            <span className="text-[10px] font-semibold leading-none font-sans relative z-10">文件</span>
           </button>
 
           {/* Designer Properties / Toolbox Tab Icon */}
@@ -1898,18 +1896,25 @@ export default function Sidebar({
               onClick={() => handleTabClick('properties')}
               aria-label="打开控件工具箱"
               aria-pressed={showLeftSidebar && activeTab === 'properties'}
-              className={`w-10 h-10 rounded flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#007ACC] ${
+              className={`w-10 h-10 rounded-lg flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-app-accent ${
                 showLeftSidebar && activeTab === 'properties'
-                  ? isDarkMode ? 'bg-[#37373D] text-[#007ACC]' : 'bg-[#CCCCCC] text-[#007ACC]'
-                  : isDarkMode ? 'text-[#888888] hover:text-white hover:bg-[#2D2D2D]' : 'text-slate-600 hover:text-black hover:bg-slate-300'
+                  ? isDarkMode ? 'text-app-accent font-medium' : 'text-app-accent font-medium'
+                  : isDarkMode ? 'text-app-text-muted hover:text-app-text hover:bg-app-raised/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
               }`}
               title="控件工具箱"
             >
-              <Wrench className="w-5 h-5" aria-hidden="true" />
-              <span className="text-[10px] font-semibold leading-none font-sans">控件</span>
               {showLeftSidebar && activeTab === 'properties' && (
-                <div className="absolute left-0 top-1 bottom-1 w-[3px] bg-[#007ACC] rounded-r" />
+                <>
+                  <motion.div
+                    layoutId="activity-active-indicator"
+                    className="absolute inset-0 rounded-lg bg-app-accent/10 border border-app-accent/25 shadow-[0_0_12px_var(--color-app-accent-glow)]"
+                    transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                  />
+                  <div className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-app-accent rounded-r shadow-[0_0_8px_var(--color-app-accent-glow)]" />
+                </>
               )}
+              <Wrench className="w-5 h-5 relative z-10" aria-hidden="true" />
+              <span className="text-[10px] font-semibold leading-none font-sans relative z-10">控件</span>
             </button>
           )}
 
@@ -1920,53 +1925,74 @@ export default function Sidebar({
               onClick={() => handleTabClick('assistant')}
               aria-label="打开 AI 智能编程助手"
               aria-pressed={showLeftSidebar && activeTab === 'assistant'}
-              className={`w-10 h-10 rounded flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#007ACC] ${
+              className={`w-10 h-10 rounded-lg flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-app-accent ${
                 showLeftSidebar && activeTab === 'assistant'
-                  ? isDarkMode ? 'bg-[#37373D] text-[#007ACC]' : 'bg-[#CCCCCC] text-[#007ACC]'
-                  : isDarkMode ? 'text-[#888888] hover:text-white hover:bg-[#2D2D2D]' : 'text-slate-600 hover:text-black hover:bg-slate-300'
+                  ? isDarkMode ? 'text-app-accent font-medium' : 'text-app-accent font-medium'
+                  : isDarkMode ? 'text-app-text-muted hover:text-app-text hover:bg-app-raised/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
               }`}
               title="AI 智能编程助手"
             >
-              <Sparkles className="w-5 h-5" aria-hidden="true" />
-              <span className="text-[10px] font-semibold leading-none font-sans">AI</span>
               {showLeftSidebar && activeTab === 'assistant' && (
-                <div className="absolute left-0 top-1 bottom-1 w-[3px] bg-[#007ACC] rounded-r" />
+                <>
+                  <motion.div
+                    layoutId="activity-active-indicator"
+                    className="absolute inset-0 rounded-lg bg-app-accent/10 border border-app-accent/25 shadow-[0_0_12px_var(--color-app-accent-glow)]"
+                    transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                  />
+                  <div className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-app-accent rounded-r shadow-[0_0_8px_var(--color-app-accent-glow)]" />
+                </>
               )}
+              <Sparkles className="w-5 h-5 relative z-10" aria-hidden="true" />
+              <span className="text-[10px] font-semibold leading-none font-sans relative z-10">AI</span>
             </button>
           )}
 
           {/* Quick Action Tools Tab Icon */}
           <button
             onClick={() => handleTabClick('actions')}
-            className={`w-10 h-10 rounded flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group ${
+            className={`w-10 h-10 rounded-lg flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group ${
               showLeftSidebar && activeTab === 'actions'
-                ? isDarkMode ? 'bg-[#37373D] text-[#007ACC]' : 'bg-[#CCCCCC] text-[#007ACC]'
-                : isDarkMode ? 'text-[#888888] hover:text-white hover:bg-[#2D2D2D]' : 'text-slate-600 hover:text-black hover:bg-slate-300'
+                ? isDarkMode ? 'text-app-accent font-medium' : 'text-app-accent font-medium'
+                : isDarkMode ? 'text-app-text-muted hover:text-app-text hover:bg-app-raised/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
             title="快捷编程工具箱"
           >
-            <Wrench className="w-5 h-5" />
-            <span className="text-[10px] font-semibold leading-none font-sans">工具</span>
             {showLeftSidebar && activeTab === 'actions' && (
-              <div className="absolute left-0 top-1 bottom-1 w-[3px] bg-[#007ACC] rounded-r"></div>
+              <>
+                <motion.div
+                  layoutId="activity-active-indicator"
+                  className="absolute inset-0 rounded-lg bg-app-accent/10 border border-app-accent/25 shadow-[0_0_12px_var(--color-app-accent-glow)]"
+                  transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                />
+                <div className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-app-accent rounded-r shadow-[0_0_8px_var(--color-app-accent-glow)]" />
+              </>
             )}
+            <Wrench className="w-5 h-5 relative z-10" />
+            <span className="text-[10px] font-semibold leading-none font-sans relative z-10">工具</span>
           </button>
 
           {/* Code Outline Tab Icon */}
           <button
             onClick={() => handleTabClick('outline')}
-            className={`w-10 h-10 rounded flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group ${
+            className={`w-10 h-10 rounded-lg flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group ${
               showLeftSidebar && activeTab === 'outline'
-                ? isDarkMode ? 'bg-[#37373D] text-[#007ACC]' : 'bg-[#CCCCCC] text-[#007ACC]'
-                : isDarkMode ? 'text-[#888888] hover:text-white hover:bg-[#2D2D2D]' : 'text-slate-600 hover:text-black hover:bg-slate-300'
+                ? isDarkMode ? 'text-app-accent font-medium' : 'text-app-accent font-medium'
+                : isDarkMode ? 'text-app-text-muted hover:text-app-text hover:bg-app-raised/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
             title="文本与函数模块"
           >
-            <Layers className="w-5 h-5" />
-            <span className="text-[10px] font-semibold leading-none font-sans">模块</span>
             {showLeftSidebar && activeTab === 'outline' && (
-              <div className="absolute left-0 top-1 bottom-1 w-[3px] bg-[#007ACC] rounded-r"></div>
+              <>
+                <motion.div
+                  layoutId="activity-active-indicator"
+                  className="absolute inset-0 rounded-lg bg-app-accent/10 border border-app-accent/25 shadow-[0_0_12px_var(--color-app-accent-glow)]"
+                  transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                />
+                <div className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-app-accent rounded-r shadow-[0_0_8px_var(--color-app-accent-glow)]" />
+              </>
             )}
+            <Layers className="w-5 h-5 relative z-10" />
+            <span className="text-[10px] font-semibold leading-none font-sans relative z-10">模块</span>
           </button>
 
           {/* Git Changes Tab Icon */}
@@ -1975,25 +2001,32 @@ export default function Sidebar({
             onClick={() => handleTabClick('git')}
             aria-label="打开 Git 更改"
             aria-pressed={showLeftSidebar && activeTab === 'git'}
-            className={`w-10 h-10 rounded flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#007ACC] ${
+            className={`w-10 h-10 rounded-lg flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-app-accent ${
               showLeftSidebar && activeTab === 'git'
-                ? isDarkMode ? 'bg-[#37373D] text-[#007ACC]' : 'bg-[#CCCCCC] text-[#007ACC]'
-                : isDarkMode ? 'text-[#888888] hover:text-white hover:bg-[#2D2D2D]' : 'text-slate-600 hover:text-black hover:bg-slate-300'
+                ? isDarkMode ? 'text-app-accent font-medium' : 'text-app-accent font-medium'
+                : isDarkMode ? 'text-app-text-muted hover:text-app-text hover:bg-app-raised/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
             title="Git 更改"
           >
-            <GitBranch className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[10px] font-semibold leading-none font-sans">Git更改</span>
+            {showLeftSidebar && activeTab === 'git' && (
+              <>
+                <motion.div
+                  layoutId="activity-active-indicator"
+                  className="absolute inset-0 rounded-lg bg-app-accent/10 border border-app-accent/25 shadow-[0_0_12px_var(--color-app-accent-glow)]"
+                  transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                />
+                <div className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-app-accent rounded-r shadow-[0_0_8px_var(--color-app-accent-glow)]" />
+              </>
+            )}
+            <GitBranch className="w-5 h-5 relative z-10" aria-hidden="true" />
+            <span className="text-[10px] font-semibold leading-none font-sans relative z-10">Git更改</span>
             {Boolean(sourceControlStatus?.files.length) && (
               <span
-                className="absolute right-0.5 top-0.5 min-w-3.5 rounded-full bg-[#007ACC] px-0.5 text-center text-[8px] font-bold leading-3.5 text-white"
+                className="absolute right-1 top-1 min-w-4 h-4 px-1 rounded-full bg-app-accent text-center text-[9px] font-bold leading-4 text-white shadow-[0_0_8px_var(--color-app-accent-glow)] border border-app-bg z-20 flex items-center justify-center"
                 aria-label={`${sourceControlStatus?.files.length} 个 Git 更改`}
               >
                 {sourceControlStatus!.files.length > 99 ? '99+' : sourceControlStatus!.files.length}
               </span>
-            )}
-            {showLeftSidebar && activeTab === 'git' && (
-              <div className="absolute left-0 top-1 bottom-1 w-[3px] bg-[#007ACC] rounded-r" />
             )}
           </button>
         </div>
@@ -2038,13 +2071,13 @@ export default function Sidebar({
             <div className="flex-1 flex flex-col h-full overflow-hidden">
               {/* Solution Explorer Header */}
               <div className={`p-2.5 border-b flex items-center justify-between shrink-0 ${
-                isDarkMode ? 'border-[#181818] bg-[#2D2D2D]/20' : 'border-slate-200 bg-slate-100/60'
+                isDarkMode ? 'border-app-border/40 bg-app-panel' : 'border-slate-200 bg-slate-100/60'
               }`}>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 font-sans">解决方案资源管理器</span>
-                <div className="flex items-center gap-2 text-slate-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-app-text-secondary font-sans">解决方案资源管理器</span>
+                <div className="flex items-center gap-2 text-app-text-muted">
                   <button
                     type="button"
-                    className="rounded p-0.5 transition-colors hover:text-slate-200"
+                    className="rounded p-0.5 transition-colors hover:text-app-text hover:bg-app-raised"
                     title="刷新"
                     aria-label="刷新解决方案资源管理器"
                     onClick={() => {
@@ -2057,7 +2090,7 @@ export default function Sidebar({
                   </button>
                   <button
                     type="button"
-                    className="rounded p-0.5 transition-colors hover:text-slate-200"
+                    className="rounded p-0.5 transition-colors hover:text-app-text hover:bg-app-raised"
                     title="折叠全部"
                     aria-label="折叠解决方案资源管理器中的全部项目"
                     onClick={() => {
@@ -2074,25 +2107,29 @@ export default function Sidebar({
               </div>
 
               {/* File Search Input */}
-              <div className="p-2 border-b shrink-0" style={{ borderColor: isDarkMode ? '#181818' : '#e2e8f0', backgroundColor: isDarkMode ? 'transparent' : '#f8fafc' }}>
+              <div className="p-2 border-b shrink-0" style={{ borderColor: isDarkMode ? 'var(--color-app-border-soft, #1f2533)' : '#e2e8f0', backgroundColor: isDarkMode ? 'transparent' : '#f8fafc' }}>
                 <div className="relative flex items-center">
                   <input
                     type="text"
                     value={fileSearch}
                     onChange={e => setFileSearch(e.target.value)}
                     placeholder="搜索文件或窗口..."
-                    className={`w-full text-xs py-1 pl-7 pr-2 rounded focus:outline-none focus:ring-1 focus:ring-[#007ACC] font-sans ${
+                    className={`w-full text-xs py-1.5 pl-7 pr-7 rounded-md focus:outline-none focus:ring-1 focus:ring-app-accent font-sans transition-all ${
                       isDarkMode
-                        ? 'bg-[#1E1E1E] border-[#2d2d34] text-slate-200 placeholder-slate-600 border'
-                        : 'bg-white border-slate-300 text-slate-800 placeholder-slate-400 border'
+                        ? 'bg-app-surface border-app-border/60 text-app-text placeholder-app-text-muted border focus:border-app-accent'
+                        : 'bg-white border-slate-300 text-slate-800 placeholder-slate-400 border focus:border-app-accent'
                     }`}
                   />
-                  <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2" />
+                  <Search className="w-3.5 h-3.5 text-app-text-muted absolute left-2 pointer-events-none" />
                   {fileSearch && (
-                    <X
-                      className={`w-3 h-3 absolute right-2 cursor-pointer ${isDarkMode ? 'text-slate-400 hover:text-slate-200' : 'text-slate-400 hover:text-slate-700'}`}
+                    <button
+                      type="button"
+                      aria-label="清空搜索"
                       onClick={() => setFileSearch('')}
-                    />
+                      className={`absolute right-1.5 p-0.5 rounded-full hover:bg-app-raised transition-colors ${isDarkMode ? 'text-app-text-muted hover:text-app-text' : 'text-slate-400 hover:text-slate-700'}`}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
                   )}
                 </div>
               </div>
@@ -2124,14 +2161,14 @@ export default function Sidebar({
                       setModuleContextMenu(null);
                       setSolutionContextMenu({ x: event.clientX, y: event.clientY, target: 'solution' });
                     }}
-                    className={`flex items-center gap-1.5 px-2.5 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-semibold font-sans transition-colors ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-semibold font-sans transition-colors rounded ${
                       solutionDropTarget === 'root'
-                        ? 'bg-blue-500/20 text-blue-200 ring-1 ring-inset ring-blue-400/70'
-                        : isDarkMode ? 'hover:bg-[#2A2D2E]/40 text-slate-200' : 'hover:bg-slate-100 text-slate-700'
+                        ? 'bg-app-accent/20 text-app-text-strong ring-1 ring-inset ring-app-accent/70'
+                        : isDarkMode ? 'hover:bg-app-raised/60 text-app-text-strong' : 'hover:bg-slate-200/50 text-slate-800'
                     }`}
                   >
-                    {isSolutionOpen ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
-                    <span className="truncate text-slate-300 text-[length:var(--lb-sidebar-font-size,13px)] font-semibold font-sans">解决方案 '{solution?.name || 'UI_CppLocProj'}'</span>
+                    <ChevronRight className={`w-4 h-4 text-app-text-muted transition-transform duration-150 ${isSolutionOpen ? 'rotate-90' : ''}`} />
+                    <span className="truncate text-app-text-strong text-[length:var(--lb-sidebar-font-size,13px)] font-semibold font-sans">解决方案 '{solution?.name || 'UI_CppLocProj'}'</span>
                   </div>
 
                   {isSolutionOpen && (
@@ -2165,12 +2202,12 @@ export default function Sidebar({
                               }}
                               className={`mb-1 flex min-h-8 items-center gap-1.5 rounded px-2 py-1.5 text-[length:var(--lb-sidebar-font-size,13px)] font-semibold font-sans cursor-pointer transition-colors ${
                                 isDropTarget
-                                  ? 'bg-blue-500/20 text-blue-100 ring-1 ring-inset ring-blue-400/80'
-                                  : isDarkMode ? 'text-amber-200 hover:bg-[#2A2D2E]/60' : 'text-amber-800 hover:bg-amber-50'
+                                  ? 'bg-app-accent/20 text-app-text-strong ring-1 ring-inset ring-app-accent/80'
+                                  : isDarkMode ? 'text-amber-200 hover:bg-app-raised/60' : 'text-amber-800 hover:bg-amber-500/10'
                               }`}
                               title={`解决方案文件夹“${folder.name}”\n按住项目并拖到这里进行归类；不会移动磁盘文件。`}
                             >
-                              {isFolderOpen ? <ChevronDown className="w-4 h-4 shrink-0 text-slate-400" /> : <ChevronRight className="w-4 h-4 shrink-0 text-slate-400" />}
+                              <ChevronRight className={`w-4 h-4 shrink-0 text-app-text-muted transition-transform duration-150 ${isFolderOpen ? 'rotate-90' : ''}`} />
                               <Folder className="w-4 h-4 shrink-0 text-amber-400 fill-amber-400/15" />
                               <span className="min-w-0 flex-1 truncate">{folder.name}</span>
                               <span className="text-[9px] text-slate-500">{projectCount}</span>
@@ -2241,7 +2278,7 @@ export default function Sidebar({
                           className={`flex min-h-8 items-center gap-1.5 px-2 py-2 text-[length:var(--lb-sidebar-font-size,13px)] font-semibold font-sans cursor-pointer border-l-2 transition-colors ${
                             isStartupProject
                               ? 'bg-violet-500/10 text-violet-300'
-                              : isDarkMode ? 'text-slate-300 hover:bg-[#2A2D2E]/40' : 'text-slate-700 hover:bg-slate-100'
+                              : isDarkMode ? 'text-app-text hover:bg-app-raised/60' : 'text-slate-700 hover:bg-slate-200/50'
                           } ${isStartupProject ? 'border-violet-500/70' : 'border-transparent'}`}
                           title={`${project.name} (${project.id})\n按住并拖动可移动到解决方案文件夹。`}
                         >
@@ -2261,7 +2298,7 @@ export default function Sidebar({
                             className={`shrink-0 rounded p-0.5 ${isDarkMode ? 'hover:bg-white/10' : 'hover:bg-slate-200'}`}
                             title={isProjectOpen ? '折叠项目' : '展开项目'}
                           >
-                            {isProjectOpen ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
+                            <ChevronRight className={`w-4 h-4 text-app-text-muted transition-transform duration-150 ${isProjectOpen ? 'rotate-90' : ''}`} />
                           </button>
                           <Package className={`w-4 h-4 shrink-0 ${isStartupProject ? 'text-violet-300' : 'text-violet-400'}`} />
                           <span className="text-violet-300 font-semibold truncate">{project.name}</span>
@@ -2338,12 +2375,12 @@ export default function Sidebar({
                       {isProjectOpen && <div className="pl-6 mt-1">
                         <div
                           onClick={() => setIsProjectModulesOpen(!isProjectModulesOpen)}
-                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors ${
-                            isDarkMode ? 'hover:bg-[#2A2D2E]/50 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors rounded ${
+                            isDarkMode ? 'hover:bg-app-raised/60 text-app-text' : 'hover:bg-slate-200/50 text-slate-700'
                           }`}
                           title="查看和配置当前项目所使用的模块"
                         >
-                          {isProjectModulesOpen ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
+                          <ChevronRight className={`w-4 h-4 text-app-text-muted transition-transform duration-150 ${isProjectModulesOpen ? 'rotate-90' : ''}`} />
                           <Layers className="w-4 h-4 text-violet-500" />
                           <span className="truncate">模块</span>
                           <span className={`ml-auto text-[9px] px-1 rounded border ${
@@ -2388,8 +2425,12 @@ export default function Sidebar({
                                         setWindowContextMenu(null);
                                         setModuleContextMenu({ x: event.clientX, y: event.clientY, module });
                                       }}
-                                      className={`group w-[calc(100%-4px)] flex items-center gap-1.5 px-1.5 py-1.5 ml-1 rounded text-[length:var(--lb-sidebar-font-size,13px)] font-sans text-left cursor-pointer transition-colors ${
-                                        isDarkMode ? 'text-slate-300 hover:bg-[#2A2D2E]/40' : 'text-slate-700 hover:bg-slate-100'
+                                      className={`group w-[calc(100%-4px)] flex items-center gap-1.5 px-1.5 py-1.5 ml-1 rounded text-[length:var(--lb-sidebar-font-size,13px)] font-sans text-left cursor-pointer transition-colors border-l-2 ${
+                                        isModuleExpanded
+                                          ? isDarkMode
+                                            ? 'bg-app-accent/15 border-app-accent text-app-text-strong'
+                                            : 'bg-app-accent/10 border-app-accent text-app-text-strong'
+                                          : isDarkMode ? 'border-transparent text-app-text hover:bg-app-raised/60' : 'border-transparent text-slate-700 hover:bg-slate-200/50'
                                       }`}
                                       title={`${module.manifest.name} ${module.manifest.version}\n${isModuleExpanded ? '点击折叠模块接口树' : '点击展开模块接口树'}；右键打开模块菜单。\n${module.manifest.description}`}
                                     >
@@ -2399,7 +2440,7 @@ export default function Sidebar({
                                         className={`shrink-0 rounded p-0.5 ${isDarkMode ? 'hover:bg-white/10' : 'hover:bg-slate-200'}`}
                                         title={isModuleExpanded ? '折叠模块接口' : '展开模块接口'}
                                       >
-                                        {isModuleExpanded ? <ChevronDown className="w-3 h-3 text-slate-400" /> : <ChevronRight className="w-3 h-3 text-slate-400" />}
+                                        <ChevronRight className={`w-3 h-3 text-app-text-muted transition-transform duration-150 ${isModuleExpanded ? 'rotate-90' : ''}`} />
                                       </button>
                                       <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                                       <button
@@ -2448,12 +2489,12 @@ export default function Sidebar({
                               target: 'group'
                             });
                           }}
-                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors ${
-                            isDarkMode ? 'hover:bg-[#2A2D2E]/50 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors rounded ${
+                            isDarkMode ? 'hover:bg-app-raised/60 text-app-text' : 'hover:bg-slate-200/50 text-slate-700'
                           }`}
                           title="展开查看所有窗口，点击窗口可直接进入窗口设计器"
                         >
-                          {isWindowsOpen ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
+                          <ChevronRight className={`w-4 h-4 text-app-text-muted transition-transform duration-150 ${isWindowsOpen ? 'rotate-90' : ''}`} />
                           <Folder className="w-4 h-4 text-amber-500 fill-amber-500/10" />
                           <span className="truncate">窗口</span>
                           <span className={`ml-auto text-[9px] px-1 rounded border ${
@@ -2497,12 +2538,12 @@ export default function Sidebar({
                             setResourceContextMenu(null);
                             setAssetGroupContextMenu({ x: event.clientX, y: event.clientY, project });
                           }}
-                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors ${
-                            isDarkMode ? 'hover:bg-[#2A2D2E]/50 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors rounded ${
+                            isDarkMode ? 'hover:bg-app-raised/60 text-app-text' : 'hover:bg-slate-200/50 text-slate-700'
                           }`}
                           title={`查看项目 assets 目录中的全部图片资源\n右键可添加图片资源、刷新或打开 assets 目录`}
                         >
-                          {isResourceGroupOpen ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
+                          <ChevronRight className={`w-4 h-4 text-app-text-muted transition-transform duration-150 ${isResourceGroupOpen ? 'rotate-90' : ''}`} />
                           <Folder className="w-4 h-4 text-cyan-500 fill-cyan-500/10" />
                           <span className="truncate">图片资源 (assets)</span>
                           <span className={`ml-auto text-[9px] px-1 rounded border ${
@@ -2583,12 +2624,12 @@ export default function Sidebar({
                       {isProjectOpen && <div className="pl-6 mt-1.5">
                         <div
                           onClick={() => setIsEmbeddedResourcesOpen(!isEmbeddedResourcesOpen)}
-                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors ${
-                            isDarkMode ? 'hover:bg-[#2A2D2E]/50 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors rounded ${
+                            isDarkMode ? 'hover:bg-app-raised/60 text-app-text' : 'hover:bg-slate-200/50 text-slate-700'
                           }`}
                           title="构建期以 RCDATA 打进 EXE 的项目内嵌资源（跨窗口共享），运行期用 资源_* 命令按逻辑名读取"
                         >
-                          {isEmbeddedResourcesOpen ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
+                          <ChevronRight className={`w-4 h-4 text-app-text-muted transition-transform duration-150 ${isEmbeddedResourcesOpen ? 'rotate-90' : ''}`} />
                           <Package className="w-4 h-4 text-amber-500" />
                           <span className="truncate">内嵌资源</span>
                           <span className={`ml-auto text-[9px] px-1 rounded border ${
@@ -2665,8 +2706,8 @@ export default function Sidebar({
                       {isProjectOpen && <div className="pl-6 mt-1.5">
                         <div
                           onClick={() => setIsFunctionLibraryOpen(!isFunctionLibraryOpen)}
-                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors ${
-                            isDarkMode ? 'hover:bg-[#2A2D2E]/50 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors rounded ${
+                            isDarkMode ? 'hover:bg-app-raised/60 text-app-text' : 'hover:bg-slate-200/50 text-slate-700'
                           }`}
                           title="独立、无状态、可跨项目复制的 .lcpp 功能库；右键可新建功能代码或文件夹"
                           onContextMenu={(event) => {
@@ -2676,7 +2717,7 @@ export default function Sidebar({
                             setFunctionLibraryContextMenu({ x: event.clientX, y: event.clientY });
                           }}
                         >
-                          {isFunctionLibraryOpen ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
+                          <ChevronRight className={`w-4 h-4 text-app-text-muted transition-transform duration-150 ${isFunctionLibraryOpen ? 'rotate-90' : ''}`} />
                           <Layers className="w-4 h-4 text-cyan-400" />
                           <span>功能代码</span>
                           <span className="ml-auto text-[9px] text-slate-500">{functionLibraryFiles.length}</span>
@@ -2699,12 +2740,12 @@ export default function Sidebar({
                                             if (activeSolutionProjectType !== 'visual-cpp') return;
                                             setFunctionLibraryContextMenu({ x: event.clientX, y: event.clientY, folderKey: folder.key });
                                           }}
-                                          className={`flex items-center gap-1.5 py-1.5 px-3 pl-8 pr-3 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors ${
-                                            isDarkMode ? 'text-[#CCCCCC] hover:bg-[#2A2D2E] hover:text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                                          className={`flex items-center gap-1.5 py-1.5 px-3 pl-8 pr-3 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors rounded ${
+                                            isDarkMode ? 'text-app-text hover:bg-app-raised/60 hover:text-white' : 'text-slate-700 hover:bg-slate-200/50 hover:text-slate-950'
                                           }`}
                                           title={`目录：${folder.label}（${folder.files.length} 个功能库）；右键可新建功能代码或删除空文件夹`}
                                         >
-                                          {isFunctionLibraryFolderExpanded(folder.key) ? <ChevronDown className="w-3.5 h-3.5 shrink-0 text-slate-400" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0 text-slate-400" />}
+                                          <ChevronRight className={`w-3.5 h-3.5 shrink-0 text-app-text-muted transition-transform duration-150 ${isFunctionLibraryFolderExpanded(folder.key) ? 'rotate-90' : ''}`} />
                                           <Folder className="w-4 h-4 shrink-0 text-cyan-400 fill-cyan-400/10" />
                                           <span className="truncate">{folder.label}</span>
                                           <span className="ml-auto text-[9px] text-slate-500">{folder.files.length}</span>
@@ -2729,11 +2770,11 @@ export default function Sidebar({
                       {isProjectOpen && <div className="pl-6 mt-1.5">
                         <div
                           onClick={() => setIsSrcOpen(!isSrcOpen)}
-                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors ${
-                            isDarkMode ? 'hover:bg-[#2A2D2E]/50 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors rounded ${
+                            isDarkMode ? 'hover:bg-app-raised/60 text-app-text' : 'hover:bg-slate-200/50 text-slate-700'
                           }`}
                         >
-                          {isSrcOpen ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
+                          <ChevronRight className={`w-4 h-4 text-app-text-muted transition-transform duration-150 ${isSrcOpen ? 'rotate-90' : ''}`} />
                           <Folder className="w-4 h-4 text-blue-500 fill-blue-500/10" />
                           <span>源码与头文件 (src)</span>
                         </div>
@@ -2752,11 +2793,11 @@ export default function Sidebar({
                       {isProjectOpen && <div className="pl-6 mt-1.5">
                         <div
                           onClick={() => setIsConfigOpen(!isConfigOpen)}
-                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors ${
-                            isDarkMode ? 'hover:bg-[#2A2D2E]/50 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+                          className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer text-[length:var(--lb-sidebar-font-size,13px)] font-sans transition-colors rounded ${
+                            isDarkMode ? 'hover:bg-app-raised/60 text-app-text' : 'hover:bg-slate-200/50 text-slate-700'
                           }`}
                         >
-                          {isConfigOpen ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
+                          <ChevronRight className={`w-4 h-4 text-app-text-muted transition-transform duration-150 ${isConfigOpen ? 'rotate-90' : ''}`} />
                           <Folder className="w-4 h-4 text-amber-500 fill-amber-500/10" />
                           <span>本地配置文件 (config)</span>
                         </div>
@@ -2783,11 +2824,9 @@ export default function Sidebar({
           {/* ================= TAB 2: DESIGNER PROPERTIES / TOOLBOX ================= */}
           {activeTab === 'properties' && (
             <div className="flex h-full flex-col overflow-hidden font-sans">
-              <div className={`flex shrink-0 items-center gap-2 border-b p-2.5 ${
-                isDarkMode ? 'border-[#181818] bg-[#2D2D2D]/20' : 'border-slate-200 bg-slate-100/60'
-              }`}>
-                <Wrench className="h-3.5 w-3.5 text-blue-500" aria-hidden="true" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">属性</span>
+              <div className="flex shrink-0 items-center gap-2 border-b p-2.5 border-app-border-soft bg-app-surface/60">
+                <Wrench className="h-3.5 w-3.5 text-app-accent" aria-hidden="true" />
+                <span className="text-[11px] font-bold uppercase tracking-wider text-app-text-muted">属性</span>
               </div>
               <div ref={onDesignerToolboxHostChange} className="min-h-0 flex-1 overflow-y-auto" />
             </div>
@@ -2796,15 +2835,13 @@ export default function Sidebar({
           {/* ================= TAB 3: AI ASSISTANT ================= */}
           {showDesignerAssistant && (
             <div className={`${activeTab === 'assistant' ? 'flex' : 'hidden'} h-full flex-col overflow-hidden font-sans`} aria-hidden={activeTab !== 'assistant'}>
-              <div className={`flex shrink-0 items-center gap-2 border-b p-2.5 ${
-                isDarkMode ? 'border-[#181818] bg-[#2D2D2D]/20' : 'border-slate-200 bg-slate-100/60'
-              }`}>
+              <div className="flex shrink-0 items-center gap-2 border-b p-2.5 border-app-border-soft bg-app-surface/60">
                 <Sparkles className="h-3.5 w-3.5 text-fuchsia-400" aria-hidden="true" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">AI 智能编程助手</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-app-text-muted">AI 智能编程助手</span>
               </div>
               <div className="min-h-0 flex-1 overflow-hidden">
                 {assistantContent || (
-                  <div className="flex h-full items-center justify-center p-4 text-xs text-slate-500">AI 助手暂未挂载</div>
+                  <div className="flex h-full items-center justify-center p-4 text-xs text-app-text-muted">AI 助手暂未挂载</div>
                 )}
               </div>
             </div>
@@ -2813,17 +2850,17 @@ export default function Sidebar({
           {/* ================= TAB 4: QUICK ACTIONS TOOLBOX ================= */}
           {activeTab === 'actions' && (
             <div className="flex-1 flex flex-col h-full overflow-hidden p-3 font-sans">
-              <div className="border-b pb-2 mb-3 shrink-0" style={{ borderColor: isDarkMode ? '#2d2d34' : '#e2e8f0' }}>
-                <h3 className={`text-xs font-bold flex items-center gap-1 ${isDarkMode ? 'text-slate-200' : 'text-slate-800'}`}>
-                  <Wrench className="w-3.5 h-3.5 text-[#007ACC]" />
+              <div className="border-b border-app-border-soft pb-2 mb-3 shrink-0">
+                <h3 className="text-xs font-bold flex items-center gap-1 text-app-text-strong">
+                  <Wrench className="w-3.5 h-3.5 text-app-accent" />
                   <span>工作台工具</span>
                 </h3>
-                <p className="text-[10px] text-slate-500 mt-1">项目服务、发布和本地化开发工具</p>
+                <p className="text-[10px] text-app-text-muted mt-1">项目服务、发布和本地化开发工具</p>
               </div>
 
               <div className="flex-1 overflow-y-auto space-y-4 pr-1">
                 <section aria-labelledby="workspace-services-title" className="space-y-2">
-                  <h4 id="workspace-services-title" className={`text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-500' : 'text-slate-500'}`}>
+                  <h4 id="workspace-services-title" className="text-[10px] font-bold uppercase tracking-wider text-app-text-muted">
                     工作区服务
                   </h4>
                   <ExtensionHostPanel isDarkMode={isDarkMode} />
@@ -2834,28 +2871,22 @@ export default function Sidebar({
                   <SettingsSyncPanel isDarkMode={isDarkMode} />
                 </section>
 
-                <div className="border-t" style={{ borderColor: isDarkMode ? '#2d2d34' : '#e2e8f0' }} />
+                <div className="border-t border-app-border-soft" />
 
                 {/* 2. Format integrity checker */}
-                <div className={`p-2.5 rounded border space-y-2 ${
-                  isDarkMode ? 'bg-[#1E1E1E]/50 border-slate-800/40' : 'bg-slate-100/60 border-slate-200'
-                }`}>
-                  <span className="text-[11px] font-bold text-[#007ACC] flex items-center gap-1">
+                <div className="p-2.5 rounded border space-y-2 bg-app-surface/70 border-app-border-soft">
+                  <span className="text-[11px] font-bold text-app-accent flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3 text-amber-500" />
                     <span>C++ 占位符安全性校验</span>
                   </span>
-                  <p className={`text-[10px] ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                  <p className="text-[10px] text-app-text-secondary">
                     检测中文代码中是否漏掉了原始格式占位符（如 <code className={`font-mono px-1 py-0.5 rounded ${isDarkMode ? 'bg-slate-900 text-amber-400' : 'bg-slate-200 text-amber-800'}`}>%s</code>, <code className={`font-mono px-1 py-0.5 rounded ${isDarkMode ? 'bg-slate-900 text-amber-400' : 'bg-slate-200 text-amber-800'}`}>%d</code> 等），防止还原英文编译时发生崩溃。
                   </p>
                   <button
                     onClick={handleCheckPlaceholders}
-                    className={`w-full py-1.5 rounded text-xs font-semibold transition-all border flex items-center justify-center gap-1.5 cursor-pointer ${
-                      isDarkMode 
-                        ? 'bg-[#37373D] hover:bg-[#3E3E40] text-slate-200 hover:text-white border-slate-700/50' 
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300 shadow-sm'
-                    }`}
+                    className="w-full py-1.5 rounded text-xs font-semibold transition-all border flex items-center justify-center gap-1.5 cursor-pointer bg-app-raised hover:bg-app-border text-app-text hover:text-app-text-strong border-app-border-soft"
                   >
-                    <CheckCircle className="w-3.5 h-3.5 text-blue-500" />
+                    <CheckCircle className="w-3.5 h-3.5 text-app-accent" />
                     <span>一键占位符一致性校验</span>
                   </button>
 
@@ -2897,24 +2928,18 @@ export default function Sidebar({
                 </div>
 
                 {/* 4. Output Copying & Testing */}
-                <div className={`p-2.5 rounded border space-y-2 ${
-                  isDarkMode ? 'bg-[#1E1E1E]/50 border-slate-800/40' : 'bg-slate-100/60 border-slate-200'
-                }`}>
-                  <span className={`text-[11px] font-bold flex items-center gap-1 ${isDarkMode ? 'text-slate-300' : 'text-slate-800'}`}>
-                    <Info className="w-3.5 h-3.5 text-sky-450" />
+                <div className="p-2.5 rounded border space-y-2 bg-app-surface/70 border-app-border-soft">
+                  <span className="text-[11px] font-bold flex items-center gap-1 text-app-text-strong">
+                    <Info className="w-3.5 h-3.5 text-app-accent" />
                     <span>映射代码导出与调试</span>
                   </span>
-                  <p className={`text-[10px] ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                  <p className="text-[10px] text-app-text-secondary">
                     将当前编写的中文 C++ 代码对应的英文可编译代码一键复制至剪贴板或准备发布。
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={handleCopyCode}
-                      className={`py-1 px-2 rounded text-[11px] border flex items-center justify-center gap-1 cursor-pointer transition-colors ${
-                        isDarkMode 
-                          ? 'bg-[#37373D] hover:bg-[#3E3E40] text-slate-300 hover:text-white border-slate-700/50' 
-                          : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300 shadow-sm'
-                      }`}
+                      className="py-1 px-2 rounded text-[11px] border flex items-center justify-center gap-1 cursor-pointer transition-colors bg-app-raised hover:bg-app-border text-app-text hover:text-app-text-strong border-app-border-soft"
                       title="复制代码"
                     >
                       <Copy className="w-3 h-3" />
@@ -2922,7 +2947,7 @@ export default function Sidebar({
                     </button>
                     <button
                       onClick={onRunBuild}
-                      className="py-1 px-2 rounded bg-blue-600 hover:bg-blue-700 text-white text-[11px] flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-sm"
+                      className="py-1 px-2 rounded bg-app-accent hover:bg-app-accent-hover text-white text-[11px] flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-sm"
                       title="模拟在系统内进行程序构建测试"
                     >
                       <Terminal className="w-3 h-3" />
@@ -2949,9 +2974,7 @@ export default function Sidebar({
                         </button>
                         <button
                           onClick={() => setShowResetConfirm(false)}
-                          className={`flex-1 py-1 rounded text-[10px] cursor-pointer ${
-                            isDarkMode ? 'bg-[#37373D] hover:bg-[#3E3E40] text-slate-300' : 'bg-slate-200 hover:bg-slate-300 text-slate-700'
-                          }`}
+                          className="flex-1 py-1 rounded text-[10px] cursor-pointer bg-app-raised hover:bg-app-border text-app-text"
                         >
                           取消
                         </button>

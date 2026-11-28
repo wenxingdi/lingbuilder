@@ -1,22 +1,35 @@
 import { useEffect, useState } from 'react';
 import {
+  AppWindow,
   ArrowRight,
   BookOpen,
+  Bot,
   CheckCircle2,
   ChevronRight,
+  ClipboardList,
+  Clapperboard,
   Clock3,
   FolderOpen,
   FolderPlus,
+  Github,
+  Heart,
   Keyboard,
   Maximize2,
   Minimize2,
   Minus,
+  Moon,
   Package,
   RotateCcw,
   Search,
+  Sparkles,
+  Sun,
+  Terminal,
+  Trash2,
   UserRound,
-  X
+  X,
+  type LucideIcon
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import lingBuilderIcon from '../../../image/lingbuilder-ide-icon-v1.png';
 import {
   LINGBUILDER_AI_GUIDE_URL,
@@ -54,17 +67,21 @@ export interface WelcomePageProps {
   onContinue: () => void;
   onOpenHelp: () => void;
   onOpenCliGuide: () => void;
+  onToggleTheme?: () => void;
 }
 
-/** 欢迎页底部官网导航：文案与路径对齐官网导航（cloud/admin/src/websiteNav.ts）；icon 为纯装饰 emoji，不进无障碍名称。 */
-const WELCOME_SITE_LINKS: ReadonlyArray<{ label: string; url: string; icon: string }> = [
-  { label: '使用手册', url: LINGBUILDER_DOCS_URL, icon: '\u{1F4D8}' },
-  { label: '视频教程', url: LINGBUILDER_VIDEO_TUTORIALS_URL, icon: '\u{1F3AC}' },
-  { label: '命令查找', url: LINGBUILDER_COMMANDS_URL, icon: '\u{1F50D}' },
-  { label: 'AI 教程', url: LINGBUILDER_AI_GUIDE_URL, icon: '\u{1F916}' },
-  { label: '更新记录', url: LINGBUILDER_UPDATES_URL, icon: '\u{1F4DD}' },
-  { label: '赞助列表', url: LINGBUILDER_SPONSORS_URL, icon: '\u2764\uFE0F' },
-  { label: 'GitHub 开源地址', url: LINGBUILDER_GITHUB_URL, icon: '\u{1F419}' }
+/**
+ * 欢迎页底部官网导航：文案与路径对齐官网导航（cloud/admin/src/websiteNav.ts）。
+ * 图标为 lucide 线性图标（2026-11-21 审核后替换 emoji，统一工作台图标语言），纯装饰不进无障碍名称。
+ */
+const WELCOME_SITE_LINKS: ReadonlyArray<{ label: string; url: string; icon: LucideIcon }> = [
+  { label: '使用手册', url: LINGBUILDER_DOCS_URL, icon: BookOpen },
+  { label: '视频教程', url: LINGBUILDER_VIDEO_TUTORIALS_URL, icon: Clapperboard },
+  { label: '命令查找', url: LINGBUILDER_COMMANDS_URL, icon: Search },
+  { label: 'AI 教程', url: LINGBUILDER_AI_GUIDE_URL, icon: Bot },
+  { label: '更新记录', url: LINGBUILDER_UPDATES_URL, icon: ClipboardList },
+  { label: '赞助列表', url: LINGBUILDER_SPONSORS_URL, icon: Heart },
+  { label: 'GitHub 开源地址', url: LINGBUILDER_GITHUB_URL, icon: Github }
 ];
 
 export default function WelcomePage({
@@ -81,7 +98,8 @@ export default function WelcomePage({
   onForgetWorkspace,
   onContinue,
   onOpenHelp,
-  onOpenCliGuide
+  onOpenCliGuide,
+  onToggleTheme
 }: WelcomePageProps) {
   const [showProjectTypeDialog, setShowProjectTypeDialog] = useState(false);
   const [showCreateModuleDialog, setShowCreateModuleDialog] = useState(false);
@@ -89,126 +107,214 @@ export default function WelcomePage({
   const [showAllWorkspacesDialog, setShowAllWorkspacesDialog] = useState(false);
   const [accountSession, setAccountSession] = useState(getCloudAccountSessionState);
   useEffect(() => subscribeCloudAccountSession(() => setAccountSession(getCloudAccountSessionState())), []);
-  const surface = isDarkMode ? 'bg-[#1e1e1e] text-[#d4d4d4]' : 'bg-[#f7f8fa] text-slate-800';
-  const titleBar = isDarkMode
-    ? 'bg-[#323233] text-slate-200 border-[#2b2b2b]'
-    : 'bg-[#f3f3f3] text-slate-800 border-slate-200';
-  const panel = isDarkMode ? 'border-[#35353d] bg-[#25252b]' : 'border-slate-200 bg-white';
-  const muted = isDarkMode ? 'text-slate-400' : 'text-slate-500';
-  const subtle = isDarkMode ? 'text-slate-500' : 'text-slate-400';
+
   const lastWorkspace = currentWorkspacePath || recentWorkspaces[0];
   const workspaceKeyword = workspaceQuery.trim().toLowerCase();
   const filteredWorkspaces = workspaceKeyword
     ? recentWorkspaces.filter(workspacePath => workspacePath.toLowerCase().includes(workspaceKeyword))
     : recentWorkspaces;
-  const visibleWorkspaces = workspaceKeyword ? filteredWorkspaces : filteredWorkspaces.slice(0, 6);
+  // 去重（2026-11-21 审核）：默认视图下「继续上次工作」卡片已展示最近工作区，
+  // 右侧列表不再重复同一项；用户主动搜索时保留全量匹配结果。列表仍最多展示 6 条。
+  const visibleWorkspaces = workspaceKeyword
+    ? filteredWorkspaces
+    : filteredWorkspaces.filter(workspacePath => workspacePath !== lastWorkspace).slice(0, 6);
 
   return (
-    <div className={`flex h-screen w-screen flex-col overflow-hidden font-sans select-none ${surface}`}>
+    <div className={`workbench-shell ${isDarkMode ? 'theme-dark' : 'theme-light'} flex h-screen w-screen flex-col overflow-hidden font-sans select-none bg-app-bg text-app-text`}>
+      {/* 顶部标题栏统一为 h-9 商业质感 */}
       <div
         onDoubleClick={() => { void onToggleMaximize(); }}
-        className={`window-drag-region flex h-8 shrink-0 items-center justify-between border-b pl-3 pr-0 text-[12px] ${titleBar}`}
+        className="window-drag-region flex h-9 shrink-0 items-center justify-between border-b border-app-border/60 bg-app-titlebar px-3 text-[12px] text-app-text-secondary transition-colors"
       >
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
           <img
             src={lingBuilderIcon}
             alt="LingBuilder"
             draggable={false}
-            className="h-5 w-5 shrink-0 rounded-[4px] object-contain"
+            className="h-5 w-5 shrink-0 rounded-[5px] object-contain shadow-xs"
           />
-          <span className="truncate font-bold tracking-wide text-[#007acc]">
-            LingBuilder <span className="font-normal text-cyan-400/80">{LINGBUILDER_DISPLAY_VERSION}</span>
-            <BuildStampLabel />
-          </span>
+          <div className="truncate font-bold tracking-wide text-app-accent flex items-center gap-1.5">
+            <span>LingBuilder</span>
+            <span className="font-normal text-app-text-secondary text-[11px]">{LINGBUILDER_DISPLAY_VERSION}</span>
+            <BuildStampLabel className="font-normal text-app-text-muted text-[11px]" />
+          </div>
         </div>
+
         <div className="window-no-drag flex h-full items-stretch">
-          <button type="button" title="最小化" aria-label="最小化" onClick={() => { void onMinimize(); }} className={`flex w-11 cursor-pointer items-center justify-center transition-colors ${isDarkMode ? 'hover:bg-[#454548]' : 'hover:bg-slate-200'}`}>
+          {onToggleTheme && (
+            <button
+              type="button"
+              title={isDarkMode ? '切换至亮色模式' : '切换至暗色模式'}
+              aria-label={isDarkMode ? '切换至亮色模式' : '切换至暗色模式'}
+              onClick={onToggleTheme}
+              className="flex w-10 cursor-pointer items-center justify-center text-app-text-secondary transition-colors hover:bg-app-raised hover:text-app-text-strong"
+            >
+              {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+          )}
+          <button
+            type="button"
+            title="最小化"
+            aria-label="最小化"
+            onClick={() => { void onMinimize(); }}
+            className="flex w-11 cursor-pointer items-center justify-center text-app-text-secondary transition-colors hover:bg-app-raised hover:text-app-text-strong"
+          >
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <button type="button" title={isMaximized ? '还原' : '最大化'} aria-label={isMaximized ? '还原' : '最大化'} onClick={() => { void onToggleMaximize(); }} className={`flex w-11 cursor-pointer items-center justify-center transition-colors ${isDarkMode ? 'hover:bg-[#454548]' : 'hover:bg-slate-200'}`}>
+          <button
+            type="button"
+            title={isMaximized ? '还原' : '最大化'}
+            aria-label={isMaximized ? '还原' : '最大化'}
+            onClick={() => { void onToggleMaximize(); }}
+            className="flex w-11 cursor-pointer items-center justify-center text-app-text-secondary transition-colors hover:bg-app-raised hover:text-app-text-strong"
+          >
             {isMaximized ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
-          <button type="button" title="关闭" aria-label="关闭" onClick={() => { void onClose(); }} className="flex w-11 cursor-pointer items-center justify-center transition-colors hover:bg-rose-600 hover:text-white">
+          <button
+            type="button"
+            title="关闭"
+            aria-label="关闭"
+            onClick={() => { void onClose(); }}
+            className="flex w-11 cursor-pointer items-center justify-center text-app-text-secondary transition-colors hover:bg-rose-600 hover:text-white"
+          >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
 
-      <main className="min-h-0 flex-1 overflow-auto">
-        <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-6 py-10 lg:px-12 lg:py-14">
-          <div className="grid flex-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.86fr)] lg:items-start lg:gap-16">
+      <main className="lb-hero-mesh min-h-0 flex-1 overflow-auto">
+        <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-6 py-10 lg:px-12 lg:py-12">
+          <div className="grid flex-1 gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(380px,0.92fr)] lg:items-start lg:gap-14">
+            {/* 左侧 Hero 区 */}
             <section className="flex min-h-[360px] flex-col justify-center">
-              <div className="mb-6 flex items-center gap-3">
-                <div className={`flex h-12 w-12 items-center justify-center rounded-xl border ${isDarkMode ? 'border-blue-400/30 bg-blue-500/10' : 'border-blue-200 bg-blue-50'}`}>
-                  <img src={lingBuilderIcon} alt="" draggable={false} className="h-8 w-8 rounded-lg object-contain" />
+              <div className="mb-6 flex items-center gap-3.5">
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-app-accent/30 bg-app-accent-soft shadow-md shadow-app-accent/5 backdrop-blur-sm">
+                  <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
+                  <img src={lingBuilderIcon} alt="" draggable={false} className="h-9 w-9 rounded-xl object-contain drop-shadow-sm" />
                 </div>
                 <div>
-                  <div className={`text-[11px] uppercase tracking-[0.18em] ${subtle}`}>LINGBUILDER IDE</div>
-                  <div className="text-sm font-semibold">中文 C++ 工作台</div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-app-text-muted">LINGBUILDER IDE</span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-app-accent/30 bg-app-accent-soft px-2 py-0.5 text-[10px] font-medium text-app-accent">
+                      <Sparkles className="h-3 w-3" />
+                      v{LINGBUILDER_DISPLAY_VERSION}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-base font-semibold text-app-text-strong">中文 C++ 集成开发环境</div>
                 </div>
               </div>
 
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">欢迎使用 LingBuilder</h1>
-              <p className={`mt-3 max-w-xl text-sm leading-6 ${muted}`}>
+              <h1 className="text-3xl font-bold tracking-tight text-app-text-strong sm:text-4xl">欢迎使用 LingBuilder</h1>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-app-text-secondary">
                 从一个工作区开始，创建、打开或继续你的中文 C++ 项目。
               </p>
 
+              {/* 三大主动作按钮 */}
               <div className="mt-8 flex flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={() => setShowProjectTypeDialog(true)}
-                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md bg-[#007acc] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#168ad4] focus:outline-none focus:ring-2 focus:ring-blue-400/60"
+                  className="group relative inline-flex h-10 cursor-pointer items-center gap-2 overflow-hidden rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 text-sm font-semibold text-white shadow-md shadow-blue-500/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-500/30 focus:outline-none focus:ring-2 focus:ring-app-accent"
                 >
+                  <div className="absolute inset-0 bg-white/10 opacity-0 transition-opacity group-hover:opacity-100" />
                   <FolderPlus className="h-4 w-4" />
                   新建项目
                 </button>
                 <button
                   type="button"
                   onClick={() => { void onOpenWorkspace(); }}
-                  className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${isDarkMode ? 'border-[#4a4a54] bg-[#292930] text-slate-100 hover:border-blue-400/70 hover:bg-[#30303a]' : 'border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50'}`}
+                  className="group inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text transition-all duration-200 hover:-translate-y-0.5 hover:border-app-accent/60 hover:bg-app-raised hover:text-app-text-strong hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-app-accent"
                 >
-                  <FolderOpen className="h-4 w-4" />
+                  <FolderOpen className="h-4 w-4 text-app-accent" />
                   打开工作区
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowCreateModuleDialog(true)}
-                  className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${isDarkMode ? 'border-[#4a4a54] bg-[#292930] text-slate-100 hover:border-blue-400/70 hover:bg-[#30303a]' : 'border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50'}`}
+                  className="group inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text transition-all duration-200 hover:-translate-y-0.5 hover:border-app-accent/60 hover:bg-app-raised hover:text-app-text-strong hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-app-accent"
                 >
-                  <Package className="h-4 w-4" />
+                  <Package className="h-4 w-4 text-app-accent" />
                   新建模块
                 </button>
               </div>
 
+              {/* 快速创建三联模板卡片 */}
+              <div className="mt-6 max-w-xl">
+                <div className="mb-2 text-xs font-semibold text-app-text-muted">快速创建项目</div>
+                <div className="grid grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onCreateProject('windows-ui')}
+                    className="group flex flex-col items-start gap-1 rounded-lg border border-app-border bg-app-surface p-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-app-accent/60 hover:bg-app-raised hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-app-accent"
+                  >
+                    <div className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-400/20 bg-blue-500/10 text-blue-400">
+                      <AppWindow className="h-4 w-4" />
+                    </div>
+                    <span className="text-xs font-semibold text-app-text-strong group-hover:text-app-accent">Windows 界面</span>
+                    <span className="text-[11px] text-app-text-muted line-clamp-1">图形窗口与设计器</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onCreateProject('windows-dll')}
+                    className="group flex flex-col items-start gap-1 rounded-lg border border-app-border bg-app-surface p-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-app-accent/60 hover:bg-app-raised hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-app-accent"
+                  >
+                    <div className="flex h-7 w-7 items-center justify-center rounded-md border border-emerald-400/20 bg-emerald-500/10 text-emerald-400">
+                      <Package className="h-4 w-4" />
+                    </div>
+                    <span className="text-xs font-semibold text-app-text-strong group-hover:text-app-accent">Windows DLL</span>
+                    <span className="text-[11px] text-app-text-muted line-clamp-1">动态链接库与注入</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onCreateProject('windows-console')}
+                    className="group flex flex-col items-start gap-1 rounded-lg border border-app-border bg-app-surface p-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-app-accent/60 hover:bg-app-raised hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-app-accent"
+                  >
+                    <div className="flex h-7 w-7 items-center justify-center rounded-md border border-amber-400/20 bg-amber-500/10 text-amber-400">
+                      <Terminal className="h-4 w-4" />
+                    </div>
+                    <span className="text-xs font-semibold text-app-text-strong group-hover:text-app-accent">Windows 控制台</span>
+                    <span className="text-[11px] text-app-text-muted line-clamp-1">命令行与后台工具</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 继续上次工作焦点卡片 */}
               <button
                 type="button"
                 onClick={onContinue}
-                className={`mt-5 flex max-w-xl cursor-pointer items-center gap-3 rounded-md border px-4 py-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${panel} ${isDarkMode ? 'hover:border-blue-400/60 hover:bg-[#2b2b34]' : 'hover:border-blue-400 hover:bg-blue-50/60'}`}
+                className="group relative mt-6 flex max-w-xl cursor-pointer items-center gap-3 overflow-hidden rounded-xl border border-app-border bg-app-surface/90 p-3.5 text-left shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-app-accent/60 hover:bg-app-raised hover:shadow-md focus:outline-none focus:ring-2 focus:ring-app-accent"
               >
-                <RotateCcw className="h-4 w-4 shrink-0 text-amber-500" />
+                {/* 左侧强调条 */}
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-amber-500 transition-all group-hover:w-1.5" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500 ml-1">
+                  <RotateCcw className="h-4 w-4" />
+                </div>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">继续上次工作</span>
-                  <span className={`mt-0.5 block truncate text-xs ${muted}`} title={lastWorkspace || '当前默认工作区'}>
+                  <span className="block text-sm font-semibold text-app-text-strong group-hover:text-app-accent transition-colors">继续上次工作</span>
+                  <span className="mt-0.5 block truncate text-xs text-app-text-muted" title={lastWorkspace || '当前默认工作区'}>
                     {lastWorkspace || '当前默认工作区'}
                   </span>
                 </span>
-                <ArrowRight className={`h-4 w-4 shrink-0 ${muted}`} />
+                <ArrowRight className="h-4 w-4 shrink-0 text-app-text-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-app-accent" />
               </button>
             </section>
 
+            {/* 右侧最近工作区区 */}
             <section className="space-y-4">
-              <div className={`border-b pb-3 ${isDarkMode ? 'border-[#35353d]' : 'border-slate-200'}`}>
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  <Clock3 className="h-4 w-4 text-blue-400" />
+              <div className="border-b border-app-border/60 pb-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-app-text-strong">
+                  <Clock3 className="h-4 w-4 text-app-accent" />
                   最近工作区
                 </div>
-                <div className={`mt-1 text-xs ${muted}`}>选择一个项目继续编辑。</div>
+                <div className="mt-1 text-xs text-app-text-secondary">选择一个项目继续编辑。</div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {recentWorkspaces.length > 0 && (
                   <div className="relative">
-                    <Search className={`pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`} />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-app-text-muted" />
                     <input
                       type="text"
                       value={workspaceQuery}
@@ -216,11 +322,7 @@ export default function WelcomePage({
                       placeholder="搜索工作区名称或路径…"
                       aria-label="搜索最近工作区"
                       data-welcome-workspace-search
-                      className={`h-9 w-full rounded-md border pl-9 pr-8 text-xs focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${
-                        isDarkMode
-                          ? 'border-[#3d3d44] bg-[#1b1b21] text-slate-200 placeholder:text-slate-500'
-                          : 'border-slate-300 bg-white text-slate-800 placeholder:text-slate-400'
-                      }`}
+                      className="h-9 w-full rounded-lg border border-app-border bg-app-surface pl-9 pr-8 text-xs text-app-text placeholder:text-app-text-muted focus:border-app-accent focus:outline-none focus:ring-2 focus:ring-app-accent/30 transition-colors"
                     />
                     {workspaceQuery && (
                       <button
@@ -228,7 +330,7 @@ export default function WelcomePage({
                         title="清空搜索"
                         aria-label="清空工作区搜索"
                         onClick={() => setWorkspaceQuery('')}
-                        className={`absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded transition-colors ${isDarkMode ? 'text-slate-500 hover:bg-[#303038] hover:text-white' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-900'}`}
+                        className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-app-text-muted transition-colors hover:bg-app-raised hover:text-app-text-strong"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -237,29 +339,64 @@ export default function WelcomePage({
                 )}
 
                 {recentWorkspaces.length > 0 ? (
-                  visibleWorkspaces.length > 0 ? visibleWorkspaces.map(workspacePath => (
-                    <button
-                      type="button"
+                  visibleWorkspaces.length > 0 ? visibleWorkspaces.map((workspacePath, index) => (
+                    <motion.div
                       key={workspacePath}
-                      title={workspacePath}
-                      data-welcome-recent-workspace={workspacePath}
-                      onClick={() => { void onOpenRecentWorkspace(workspacePath); }}
-                      className={`group flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-md border px-3 py-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${panel} ${isDarkMode ? 'hover:border-blue-400/60 hover:bg-[#2b2b34]' : 'hover:border-blue-400 hover:bg-blue-50/60'}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2, delay: Math.min(index * 0.025, 0.15) }}
                     >
-                      <FolderOpen className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-blue-400" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{workspaceLabel(workspacePath)}</span>
-                        <span className={`mt-0.5 block truncate text-[11px] ${subtle}`}>{workspacePath}</span>
-                      </span>
-                      <ChevronRight className={`h-4 w-4 shrink-0 ${subtle} group-hover:text-blue-400`} />
-                    </button>
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        title={workspacePath}
+                        data-welcome-recent-workspace={workspacePath}
+                        onClick={() => { void onOpenRecentWorkspace(workspacePath); }}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            void onOpenRecentWorkspace(workspacePath);
+                          }
+                        }}
+                        className="group relative flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-app-border/80 bg-app-surface/90 px-3.5 py-2.5 text-left backdrop-blur-sm transition-all duration-150 hover:border-app-accent/70 hover:bg-app-raised hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-app-accent"
+                      >
+                        <FolderOpen className="h-4 w-4 shrink-0 text-app-text-muted group-hover:text-app-accent transition-colors" />
+                        <span className="min-w-0 flex-1 pr-1">
+                          <span className="block truncate text-sm font-medium text-app-text-strong group-hover:text-app-accent transition-colors">
+                            {workspaceLabel(workspacePath)}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[11px] text-app-text-muted">{workspacePath}</span>
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            title={`从最近列表移除 ${workspaceLabel(workspacePath)}`}
+                            aria-label={`从最近列表移除 ${workspaceLabel(workspacePath)}`}
+                            onClick={e => {
+                              e.stopPropagation();
+                              void onForgetWorkspace(workspacePath);
+                            }}
+                            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-app-text-muted opacity-0 transition-opacity hover:bg-rose-500/10 hover:text-rose-500 focus:opacity-100 group-hover:opacity-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-app-text-muted group-hover:translate-x-0.5 group-hover:text-app-accent transition-transform duration-150" />
+                        </div>
+                      </div>
+                    </motion.div>
                   )) : (
-                    <div className={`rounded-md border border-dashed px-4 py-8 text-center text-xs ${isDarkMode ? 'border-[#45454e] text-slate-500' : 'border-slate-300 text-slate-400'}`}>
-                      没有匹配「{workspaceQuery.trim()}」的工作区
-                    </div>
+                    workspaceKeyword ? (
+                      <div className="rounded-lg border border-dashed border-app-border/80 px-4 py-8 text-center text-xs text-app-text-muted">
+                        没有匹配「{workspaceQuery.trim()}」的工作区
+                      </div>
+                    ) : (
+                      <div className="rounded-lg border border-dashed border-app-border/80 px-4 py-6 text-center text-xs text-app-text-secondary">
+                        最近的工作区已显示在左侧「继续上次工作」。
+                      </div>
+                    )
                   )
                 ) : (
-                  <div className={`rounded-md border border-dashed px-4 py-8 text-center text-xs ${isDarkMode ? 'border-[#45454e] text-slate-500' : 'border-slate-300 text-slate-400'}`}>
+                  <div className="rounded-lg border border-dashed border-app-border/80 px-4 py-8 text-center text-xs text-app-text-muted">
                     暂无最近工作区
                   </div>
                 )}
@@ -269,36 +406,43 @@ export default function WelcomePage({
                     type="button"
                     data-welcome-show-all-workspaces
                     onClick={() => setShowAllWorkspacesDialog(true)}
-                    className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed px-3 py-2.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400/60 ${
-                      isDarkMode
-                        ? 'border-[#45454e] text-slate-400 hover:border-blue-400/60 hover:bg-[#2b2b34] hover:text-blue-300'
-                        : 'border-slate-300 text-slate-500 hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700'
-                    }`}
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-app-border/80 px-3 py-2.5 text-xs font-medium text-app-text-secondary transition-colors hover:border-app-accent/60 hover:bg-app-raised hover:text-app-accent focus:outline-none focus:ring-2 focus:ring-app-accent"
                   >
                     查看全部（共 {recentWorkspaces.length} 个）…
                   </button>
                 )}
               </div>
 
-              <div className={`grid grid-cols-2 gap-2 border-t pt-4 ${isDarkMode ? 'border-[#35353d]' : 'border-slate-200'}`}>
-                <button type="button" onClick={onOpenHelp} className={`flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-xs transition-colors ${isDarkMode ? 'text-slate-300 hover:bg-[#2b2b34] hover:text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}>
-                  <BookOpen className="h-3.5 w-3.5" />
-                  帮助文档
-                </button>
-                <button type="button" onClick={onOpenCliGuide} className={`flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-xs transition-colors ${isDarkMode ? 'text-slate-300 hover:bg-[#2b2b34] hover:text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}>
-                  <Keyboard className="h-3.5 w-3.5" />
-                  快捷键与命令
-                </button>
+              <div className="border-t border-app-border/60 pt-4">
+                <div className="mb-1.5 text-[11px] font-semibold text-app-text-muted">快速上手</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={onOpenHelp}
+                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-xs font-medium text-app-text-secondary transition-colors hover:border-app-border/60 hover:bg-app-surface hover:text-app-text-strong"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 text-app-accent" />
+                    帮助文档
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenCliGuide}
+                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-xs font-medium text-app-text-secondary transition-colors hover:border-app-border/60 hover:bg-app-surface hover:text-app-text-strong"
+                  >
+                    <Keyboard className="h-3.5 w-3.5 text-app-accent" />
+                    快捷键与命令
+                  </button>
+                </div>
               </div>
 
-              <div className={`flex items-center gap-2 text-[11px] ${subtle}`}>
+              <div className="flex items-center gap-2 text-[11px] text-app-text-muted">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
                 本地工作区已准备就绪
               </div>
             </section>
           </div>
 
-          <footer className={`mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-[11px] ${isDarkMode ? 'border-[#35353d] text-slate-500' : 'border-slate-200 text-slate-400'}`}>
+          <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-app-border/60 pt-4 text-[11px] text-app-text-muted">
             <nav aria-label="官网导航" className="flex flex-wrap items-center gap-x-4 gap-y-1">
               {WELCOME_SITE_LINKS.map(link => (
                 <button
@@ -306,9 +450,9 @@ export default function WelcomePage({
                   key={link.url}
                   title={link.url}
                   onClick={() => window.open(link.url, '_blank', 'noopener,noreferrer')}
-                  className="flex cursor-pointer items-center gap-1 transition-colors hover:text-blue-400 hover:underline focus:outline-none focus-visible:text-blue-400 focus-visible:underline"
+                  className="flex cursor-pointer items-center gap-1 text-app-text-secondary transition-colors hover:text-app-accent hover:underline focus:outline-none focus-visible:text-app-accent focus-visible:underline"
                 >
-                  <span aria-hidden="true">{link.icon}</span>
+                  <link.icon className="h-3.5 w-3.5" aria-hidden="true" />
                   {link.label}
                 </button>
               ))}
@@ -317,14 +461,14 @@ export default function WelcomePage({
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 {accountSession.authenticated ? (
                   <>
-                    <span className="flex items-center gap-1.5" title={accountSession.email}>
+                    <span className="flex items-center gap-1.5 text-app-text-secondary" title={accountSession.email}>
                       <UserRound className="h-3 w-3" aria-hidden="true" />
                       <span className="max-w-[16rem] truncate">{accountSession.email}</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => void signOutCloudAccount()}
-                      className="cursor-pointer items-center gap-1 transition-colors hover:text-blue-400 hover:underline focus:outline-none focus-visible:text-blue-400 focus-visible:underline"
+                      className="cursor-pointer items-center gap-1 text-app-text-secondary transition-colors hover:text-app-accent hover:underline focus:outline-none focus-visible:text-app-accent focus-visible:underline"
                     >
                       退出
                     </button>
@@ -334,7 +478,7 @@ export default function WelcomePage({
                     <button
                       type="button"
                       onClick={() => void requestCloudAccountLogin({ initialMode: 'login', description: '登录后可购买或启用收费模块；还没有账号可点「注册新账号」。' })}
-                      className="flex cursor-pointer items-center gap-1 transition-colors hover:text-blue-400 hover:underline focus:outline-none focus-visible:text-blue-400 focus-visible:underline"
+                      className="flex cursor-pointer items-center gap-1 text-app-text-secondary transition-colors hover:text-app-accent hover:underline focus:outline-none focus-visible:text-app-accent focus-visible:underline"
                     >
                       <UserRound className="h-3 w-3" aria-hidden="true" />
                       登录账号
@@ -342,7 +486,7 @@ export default function WelcomePage({
                     <button
                       type="button"
                       onClick={() => void requestCloudAccountLogin({ initialMode: 'register' })}
-                      className="cursor-pointer items-center gap-1 transition-colors hover:text-blue-400 hover:underline focus:outline-none focus-visible:text-blue-400 focus-visible:underline"
+                      className="cursor-pointer items-center gap-1 text-app-text-secondary transition-colors hover:text-app-accent hover:underline focus:outline-none focus-visible:text-app-accent focus-visible:underline"
                     >
                       注册账号
                     </button>
