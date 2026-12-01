@@ -1,7 +1,7 @@
 {
   "name": "lingbuilder-electron",
   "private": true,
-  "version": "0.8.49",
+  "version": "0.8.50",
   "type": "module",
   "main": "dist-electron/main.cjs",
   "scripts": {
@@ -437,7 +437,11 @@
           "!lingbuilder.cef3.sdk/sdk",
           "!lingbuilder.cef3.sdk/sdk/**/*",
           "!lingbuilder.fbro.sdk/sdk",
-          "!lingbuilder.fbro.sdk/sdk/**/*"
+          "!lingbuilder.fbro.sdk/sdk/**/*",
+          "!lingbuilder.myfox.sdk",
+          "!lingbuilder.myfox.sdk/**/*",
+          "!lingbuilder.myfox.sdk/sdk",
+          "!lingbuilder.myfox.sdk/sdk/**/*"
         ]
       },
       {
